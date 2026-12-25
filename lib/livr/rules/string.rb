@@ -124,8 +124,8 @@ module LIVR
 
       class Like < Rule
         def initialize(re_str, flags=nil, *)
-          @re_str = re_str
-          @flags = flags
+          # An invalid pattern is an error of the schema: it raises when the validator is built
+          @regexp = Regexp.compile(whole_value_anchors(re_str), flags)
         end
 
         def call(value, user_data, field_results)
@@ -133,9 +133,8 @@ module LIVR
           return 'FORMAT_ERROR' unless is_primitive(value)
 
           value = value.to_s
-          regexp = Regexp.compile(whole_value_anchors(@re_str), @flags)
 
-          unless regexp.match(value)
+          unless @regexp.match(value)
             return 'WRONG_FORMAT'
           end
 
